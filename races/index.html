@@ -141,6 +141,7 @@ const RACE_DATA = [
     link1Url: "https://chiangmai.utmb.world/races/Hmong50-Day", link1Label: "Race site", hasLink1: true,
     link2Url: "hmong-50-climb-map.html", link2Label: "3D Route Profile", hasLink2: true,
     link3Url: "https://www.strava.com/routes/3528897294428560774", link3Label: "Strava Route", hasLink3: true,
+    bib: "6517", bibUrl: "https://live.utmb.world/chiangmai/2026/runners/6517",
     // COROS Live Tracking (scheduled link). Panel shows between liveFrom and liveUntil (Chiang Mai time).
     liveUrl: "https://faq.coros.com/share/sport-live?id=NnZoM1FyYzRvRWxHSjNMRFI3dTl3cGpDN2gwOG1INC9XMWJOVkJoald6cz0=&key=B21YEOTPQ4W7EQUX&regionId=1",
     liveFrom: "2026-12-04T12:00:00+07:00", liveUntil: "2026-12-06T23:59:00+07:00"
@@ -348,6 +349,7 @@ function upcomingCardHTML(item) {
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           ${item.hasDistance ? `<span style="background:var(--bg-icon); border:2px solid var(--border); border-radius:999px; padding:4px 12px; font-size:12px; font-weight:800; letter-spacing:0.3px; color:var(--text-primary);">${item.distanceLabel}</span>` : ""}
           ${item.hasElevation ? `<span style="background:var(--bg-icon); border:2px solid var(--border); border-radius:999px; padding:4px 12px; font-size:12px; font-weight:800; letter-spacing:0.3px; color:var(--text-primary);">${item.elevationLabel}</span>` : ""}
+          ${item.bib ? `<a href="${item.bibUrl}" target="_blank" rel="noopener" title="UTMB live results" style="background:var(--bg-icon); border:2px solid var(--border); border-radius:999px; padding:4px 12px; font-size:12px; font-weight:800; letter-spacing:0.3px; color:var(--text-primary); text-decoration:none; border-color:var(--gold-dim);">BIB ${item.bib} ↗</a>` : ""}
         </div>
         ${item.hasNote ? `<a href="${item.noteLink}" target="_blank" rel="noopener" style="font-size:12px; font-weight:700; color:var(--note-accent); text-decoration:none; border-bottom:2px dotted var(--note-accent); align-self:flex-start;">${item.note}</a>` : ""}
         <div style="margin-top:auto; display:flex; flex-wrap:wrap; gap:10px; padding-top:6px;">
@@ -440,15 +442,20 @@ function livePanelHTML(item) {
       <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding:18px 20px; background:var(--trail);">
         <div>
           <div style="font-family:'Fredoka',sans-serif; font-weight:700; font-size:24px; line-height:1.15; color:oklch(0.96 0.02 80);">${item.name}</div>
-          <div style="font-size:13px; font-weight:700; color:oklch(0.94 0.02 80 / 0.8); margin-top:4px;">${item.flag} ${item.location} · ${item.distanceLabel} · ${item.elevationLabel} · ${item.dateLabel}</div>
+          <div style="font-size:13px; font-weight:700; color:oklch(0.94 0.02 80 / 0.8); margin-top:4px;">${item.flag} ${item.location} · ${item.distanceLabel} · ${item.elevationLabel} · ${item.dateLabel}${item.bib ? ` · <a href="${item.bibUrl}" target="_blank" rel="noopener" style="color:oklch(0.96 0.02 80); text-decoration:none; border-bottom:2px dotted oklch(0.96 0.02 80 / 0.7);">Bib ${item.bib}</a>` : ""}</div>
         </div>
-        <a href="${item.liveUrl}" target="_blank" rel="noopener" class="btn-primary" style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:14px; text-decoration:none; color:var(--text-primary); background:var(--btn-primary-bg); padding:10px 18px; border-radius:10px; white-space:nowrap;">Open full screen ↗</a>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <a href="${item.liveUrl}" target="_blank" rel="noopener" class="btn-primary" style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:13px; text-decoration:none; color:var(--text-primary); background:var(--btn-primary-bg); padding:9px 16px; border-radius:10px; white-space:nowrap;">Open full screen ↗</a>
+          ${item.bib ? `<a href="${item.bibUrl}" target="_blank" rel="noopener" class="btn-secondary" style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:13px; text-decoration:none; color:oklch(0.96 0.02 80); background:transparent; border:2.5px solid oklch(0.94 0.02 80 / 0.6); padding:7px 14px; border-radius:10px; white-space:nowrap;">UTMB Live · Bib ${item.bib} ↗</a>` : ""}
+          ${item.hasLink2 ? `<a href="${item.link2Url}" target="_blank" rel="noopener" class="btn-secondary" style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:13px; text-decoration:none; color:oklch(0.96 0.02 80); background:transparent; border:2.5px solid oklch(0.94 0.02 80 / 0.6); padding:7px 14px; border-radius:10px; white-space:nowrap;">${item.link2Label} ↗</a>` : ""}
+          ${item.hasLink3 ? `<a href="${item.link3Url}" target="_blank" rel="noopener" class="btn-secondary" style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:13px; text-decoration:none; color:oklch(0.96 0.02 80); background:transparent; border:2.5px solid oklch(0.94 0.02 80 / 0.6); padding:7px 14px; border-radius:10px; white-space:nowrap;">${item.link3Label} ↗</a>` : ""}
+        </div>
       </div>
       <iframe class="live-frame" src="${item.liveUrl}" title="${item.name} live tracking (COROS)" loading="eager" allow="fullscreen"></iframe>
       <div style="padding:14px 20px; font-size:13px; font-weight:600; line-height:1.5; color:var(--text-secondary); border-top:3px solid var(--border);">
         Live position from my COROS watch, relayed through my phone. It refreshes on its own about every 30 seconds; gaps mean no phone signal in the hills.
         Says "waiting for activity to start"? I haven't hit start yet. Map blank? Use <a href="${item.liveUrl}" target="_blank" rel="noopener" style="color:var(--note-accent);">full screen</a>.
-        ${item.hasLink2 ? ` · <a href="${item.link2Url}" target="_blank" rel="noopener" style="color:var(--note-accent);">${item.link2Label}</a>` : ""}
+        ${item.bib ? `Official checkpoint splits are on <a href="${item.bibUrl}" target="_blank" rel="noopener" style="color:var(--note-accent);">UTMB Live (bib ${item.bib})</a>.` : ""}
       </div>
     </div>
   </div>`;
