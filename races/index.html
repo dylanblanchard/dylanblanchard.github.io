@@ -41,6 +41,11 @@
   .btn-primary:hover { background: oklch(0.16 0.02 50) !important; }
   .btn-secondary:hover, .strava-btn:hover { background: oklch(0.26 0.02 58) !important; }
   .back-link:hover { text-decoration: underline; }
+  @keyframes live-pulse { 0% { box-shadow: 0 0 0 0 oklch(0.65 0.22 28 / 0.7); } 70% { box-shadow: 0 0 0 10px oklch(0.65 0.22 28 / 0); } 100% { box-shadow: 0 0 0 0 oklch(0.65 0.22 28 / 0); } }
+  .live-dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:oklch(0.65 0.22 28); animation: live-pulse 1.6s infinite; }
+  .live-frame { display:block; width:100%; height:min(78vh, 720px); border:0; background:#fff; }
+  @media (max-width: 600px) { .live-frame { height:75vh; } }
+  @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
 </style>
 </head>
 
@@ -76,6 +81,9 @@
       <h1 style="margin:0; font-family:'Fredoka',sans-serif; font-weight:700; font-size:clamp(36px,6vw,64px); letter-spacing:0.5px; color:oklch(0.96 0.02 80); text-shadow: 3px 3px 0 var(--header-shadow);">RACE HORIZON</h1>
     </div>
   </div>
+
+  <!-- LIVE (race day only; filled by renderLive) -->
+  <div id="live-section"></div>
 
   <!-- UPCOMING -->
   <div style="max-width:1180px; margin:0 auto; padding:40px 24px 0;">
@@ -132,7 +140,10 @@ const RACE_DATA = [
     elevationLabel: "3,000 M ELEV", hasElevation: true,
     link1Url: "https://chiangmai.utmb.world/races/Hmong50-Day", link1Label: "Race site", hasLink1: true,
     link2Url: "hmong-50-climb-map.html", link2Label: "3D Route Profile", hasLink2: true,
-    link3Url: "https://www.strava.com/routes/3528897294428560774", link3Label: "Strava Route", hasLink3: true
+    link3Url: "https://www.strava.com/routes/3528897294428560774", link3Label: "Strava Route", hasLink3: true,
+    // COROS Live Tracking (scheduled link). Panel shows between liveFrom and liveUntil (Chiang Mai time).
+    liveUrl: "https://faq.coros.com/share/sport-live?id=NnZoM1FyYzRvRWxHSjNMRFI3dTl3cGpDN2gwOG1INC9XMWJOVkJoald6cz0=&key=B21YEOTPQ4W7EQUX&regionId=1",
+    liveFrom: "2026-12-04T12:00:00+07:00", liveUntil: "2026-12-06T23:59:00+07:00"
   },
   // completed
   {
@@ -343,6 +354,7 @@ function upcomingCardHTML(item) {
           ${item.hasLink1 ? `<a href="${item.link1Url}" target="_blank" rel="noopener" class="btn-primary" style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:13px; text-decoration:none; color:var(--text-primary); background:var(--btn-primary-bg); padding:9px 16px; border-radius:10px;">${item.link1Label} →</a>` : ""}
           ${item.hasLink2 ? `<a href="${item.link2Url}" target="_blank" rel="noopener" class="btn-secondary" style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:13px; text-decoration:none; color:var(--text-primary); background:transparent; border:2.5px solid var(--border); padding:6px 14px; border-radius:10px;">${item.link2Label} →</a>` : ""}
           ${item.hasLink3 ? `<a href="${item.link3Url}" target="_blank" rel="noopener" class="btn-secondary" style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:13px; text-decoration:none; color:var(--text-primary); background:transparent; border:2.5px solid var(--border); padding:6px 14px; border-radius:10px;">${item.link3Label} →</a>` : ""}
+          ${item.isLive ? `<a href="#live" class="btn-secondary" style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:13px; text-decoration:none; color:var(--text-primary); background:transparent; border:2.5px solid oklch(0.65 0.22 28); padding:6px 14px; border-radius:10px; display:inline-flex; align-items:center; gap:8px;"><span class="live-dot"></span>Follow live ↑</a>` : ""}
         </div>
       </div>
     </div>`;
@@ -360,7 +372,7 @@ function completedRowHTML(item) {
       <div style="display:flex; align-items:center; gap:10px; min-width:150px;">
         <div style="position:relative; width:30px; height:38px; flex-shrink:0;">${MEDAL}</div>
         <div style="display:flex; flex-direction:column;">
-          <span style="font-family:'Fredoka',sans-serif; font-weight:700; font-size:15px; color:var(--text-primary);">${item.finishTime}</span>
+          <span style="font-family:'Fredoka',sans-serif; font-weight:700; font-size:15px; color:var(--text-primary);">${item.finishTime || "Results soon"}</span>
           ${item.hasPB ? `<span style="font-size:10px; font-weight:800; letter-spacing:0.5px; color:var(--pb-color);">${item.pbLabel}</span>` : ""}
         </div>
       </div>
@@ -379,12 +391,18 @@ function render() {
     const msDiff = raceDate.getTime() - now.getTime();
     const daysLeft = Math.max(0, Math.ceil(msDiff / 86400000));
     const weeksNum = Math.floor(daysLeft / 7);
-    const bigNumber = String(weeksNum);
-    const bigUnitLabel = weeksNum === 1 ? "WEEK TO GO" : "WEEKS TO GO";
-    const subCaption = daysLeft + (daysLeft === 1 ? " day out" : " days out");
+    let bigNumber = String(weeksNum);
+    let bigUnitLabel = weeksNum === 1 ? "WEEK TO GO" : "WEEKS TO GO";
+    let subCaption = daysLeft + (daysLeft === 1 ? " day out" : " days out");
+    if (raceKey === todayKey) {
+      bigNumber = "🏁"; bigUnitLabel = "RACE DAY"; subCaption = "today!";
+    } else if (daysLeft < 7) {
+      bigNumber = String(daysLeft); bigUnitLabel = daysLeft === 1 ? "DAY TO GO" : "DAYS TO GO";
+      subCaption = daysLeft === 1 ? "tomorrow!" : "this week";
+    }
 
     return Object.assign({}, r, {
-      completed,
+      completed, isLive: isLiveNow(r, now),
       dateLabel: fmtDate(r.dateISO),
       bigNumber, bigUnitLabel, subCaption
     });
@@ -405,8 +423,55 @@ function render() {
   document.getElementById("completed-count").textContent = completed.length + (completed.length === 1 ? " race" : " races");
 }
 
+function isLiveNow(r, now) {
+  if (!r.liveUrl) return false;
+  const t = now.getTime();
+  return t >= new Date(r.liveFrom).getTime() && t <= new Date(r.liveUntil).getTime();
+}
+
+function livePanelHTML(item) {
+  return `
+  <div id="live" style="max-width:1180px; margin:0 auto; padding:40px 24px 0; scroll-margin-top:16px;">
+    <div style="display:flex; align-items:center; gap:16px; margin-bottom:24px;">
+      <span style="display:inline-flex; align-items:center; gap:10px; font-family:'Fredoka',sans-serif; font-weight:700; font-size:15px; letter-spacing:3px; color:var(--text-primary); white-space:nowrap;"><span class="live-dot"></span>LIVE TRACKING</span>
+      <div style="flex:1; height:3px; background:var(--border); border-radius:2px;"></div>
+    </div>
+    <div style="background:var(--bg-card); border:3px solid var(--border); border-radius:20px; box-shadow:7px 7px 0 var(--shadow); overflow:hidden;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding:18px 20px; background:var(--trail);">
+        <div>
+          <div style="font-family:'Fredoka',sans-serif; font-weight:700; font-size:24px; line-height:1.15; color:oklch(0.96 0.02 80);">${item.name}</div>
+          <div style="font-size:13px; font-weight:700; color:oklch(0.94 0.02 80 / 0.8); margin-top:4px;">${item.flag} ${item.location} · ${item.distanceLabel} · ${item.elevationLabel} · ${item.dateLabel}</div>
+        </div>
+        <a href="${item.liveUrl}" target="_blank" rel="noopener" class="btn-primary" style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:14px; text-decoration:none; color:var(--text-primary); background:var(--btn-primary-bg); padding:10px 18px; border-radius:10px; white-space:nowrap;">Open full screen ↗</a>
+      </div>
+      <iframe class="live-frame" src="${item.liveUrl}" title="${item.name} live tracking (COROS)" loading="eager" allow="fullscreen"></iframe>
+      <div style="padding:14px 20px; font-size:13px; font-weight:600; line-height:1.5; color:var(--text-secondary); border-top:3px solid var(--border);">
+        Live position from my COROS watch, relayed through my phone. It refreshes on its own about every 30 seconds; gaps mean no phone signal in the hills.
+        Says "waiting for activity to start"? I haven't hit start yet. Map blank? Use <a href="${item.liveUrl}" target="_blank" rel="noopener" style="color:var(--note-accent);">full screen</a>.
+        ${item.hasLink2 ? ` · <a href="${item.link2Url}" target="_blank" rel="noopener" style="color:var(--note-accent);">${item.link2Label}</a>` : ""}
+      </div>
+    </div>
+  </div>`;
+}
+
+// Rendered separately from the cards, and only when the live race changes,
+// so the hourly card refresh never reloads the iframe.
+let currentLiveId = null;
+function renderLive() {
+  const now = new Date();
+  const live = RACE_DATA.find(r => isLiveNow(r, now));
+  const liveId = live ? live.id : null;
+  if (liveId === currentLiveId) return;
+  currentLiveId = liveId;
+  document.getElementById("live-section").innerHTML =
+    live ? livePanelHTML(Object.assign({}, live, { dateLabel: fmtDate(live.dateISO) })) : "";
+  render();
+}
+
 render();
+renderLive();
 setInterval(render, 60 * 60 * 1000);
+setInterval(renderLive, 60 * 1000);
 </script>
 </body>
 
