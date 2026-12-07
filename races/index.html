@@ -136,8 +136,10 @@ const RACE_DATA = [
     id: 6, name: "Hmong 50", location: "Chiang Mai · Thailand", flag: "🇹🇭",
     dateISO: "2026-12-05T05:00:00", typeLabel: "TRAIL ULTRA",
     isRoad: false, isTrail: true, isFondo: false,
-    distanceLabel: "56.9 KM", hasDistance: true,
-    elevationLabel: "2,553 M ELEV", hasElevation: true,
+    distanceLabel: "60 KM", hasDistance: true,
+    elevationLabel: "3,000 M ELEV", hasElevation: true,
+    finishTime: "11:59:00", hasStrava: true, stravaUrl: "https://www.strava.com/activities/21236214692",
+    hasMapLink: true, mapUrl: "hmong-50-climb-map.html",
     link1Url: "https://chiangmai.utmb.world/races/Hmong50-Day", link1Label: "Race site", hasLink1: true,
     link2Url: "hmong-50-climb-map.html", link2Label: "3D Route Profile", hasLink2: true,
     link3Url: "https://www.strava.com/routes/3563790078131270518", link3Label: "Strava Route", hasLink3: true,
@@ -369,7 +371,7 @@ function completedRowHTML(item) {
       <div style="width:30px; height:30px; flex-shrink:0; position:relative;">${completedIcon(item)}</div>
       <div style="flex:1; min-width:200px;">
         <div style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:16px; color:var(--text-primary);">${item.name}</div>
-        <div style="font-size:12px; font-weight:700; color:var(--text-secondary); letter-spacing:0.2px;">${item.flag} ${item.location} · ${item.typeLabel}${item.hasDistance ? ` · ${item.distanceLabel}` : ""}${item.hasBlockRecap ? ` · <a href="${item.blockRecapUrl}" target="_blank" rel="noopener" style="color:var(--note-accent); text-decoration:none; border-bottom:1px dotted var(--note-accent);">Block Recap ↗</a>` : ""}</div>
+        <div style="font-size:12px; font-weight:700; color:var(--text-secondary); letter-spacing:0.2px;">${item.flag} ${item.location} · ${item.typeLabel}${item.hasDistance ? ` · ${item.distanceLabel}` : ""}${item.hasBlockRecap ? ` · <a href="${item.blockRecapUrl}" target="_blank" rel="noopener" style="color:var(--note-accent); text-decoration:none; border-bottom:1px dotted var(--note-accent);">Block Recap ↗</a>` : ""}${item.hasMapLink ? ` · <a href="${item.mapUrl}" target="_blank" rel="noopener" style="color:var(--note-accent); text-decoration:none; border-bottom:1px dotted var(--note-accent);">3D Map ↗</a>` : ""}</div>
       </div>
       <div style="display:flex; align-items:center; gap:10px; min-width:150px;">
         <div style="position:relative; width:30px; height:38px; flex-shrink:0;">${MEDAL}</div>
