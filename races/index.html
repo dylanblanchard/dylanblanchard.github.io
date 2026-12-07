@@ -41,6 +41,8 @@
   .btn-primary:hover { background: oklch(0.16 0.02 50) !important; }
   .btn-secondary:hover, .strava-btn:hover { background: oklch(0.26 0.02 58) !important; }
   .back-link:hover { text-decoration: underline; }
+  .ideas-card { transition: transform 0.15s ease, background 0.15s ease; }
+  .ideas-card:hover { transform: translate(-3px,-3px); background: oklch(0.21 0.022 50) !important; }
   @keyframes live-pulse { 0% { box-shadow: 0 0 0 0 oklch(0.65 0.22 28 / 0.7); } 70% { box-shadow: 0 0 0 10px oklch(0.65 0.22 28 / 0); } 100% { box-shadow: 0 0 0 0 oklch(0.65 0.22 28 / 0); } }
   .live-dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:oklch(0.65 0.22 28); animation: live-pulse 1.6s infinite; }
   .live-frame { display:block; width:100%; height:min(78vh, 720px); border:0; background:#fff; }
@@ -78,7 +80,7 @@
     </div>
 
     <div style="position:relative; z-index:2;">
-      <h1 style="margin:0; font-family:'Fredoka',sans-serif; font-weight:700; font-size:clamp(36px,6vw,64px); letter-spacing:0.5px; color:oklch(0.96 0.02 80); text-shadow: 3px 3px 0 var(--header-shadow);">RACE THE FUCK NOW</h1>
+      <h1 style="margin:0; font-family:'Fredoka',sans-serif; font-weight:700; font-size:clamp(36px,6vw,64px); letter-spacing:0.5px; color:oklch(0.96 0.02 80); text-shadow: 3px 3px 0 var(--header-shadow);">RACE HORIZON</h1>
     </div>
   </div>
 
@@ -137,7 +139,7 @@ const RACE_DATA = [
     dateISO: "2026-12-05T05:00:00", typeLabel: "TRAIL ULTRA",
     isRoad: false, isTrail: true, isFondo: false,
     distanceLabel: "60 KM", hasDistance: true,
-    elevationLabel: "2,310 M ELEV", hasElevation: true,
+    elevationLabel: "3,000 M ELEV", hasElevation: true, // UTMB's listed figure (Strava recorded 2,310 m)
     finishTime: "11:59:00", hasStrava: true, stravaUrl: "https://www.strava.com/activities/21236214692",
     hasMapLink: true, mapUrl: "hmong-50-climb-map.html",
     link1Url: "https://chiangmai.utmb.world/races/Hmong50-Day", link1Label: "Race site", hasLink1: true,
@@ -369,6 +371,13 @@ function upcomingCardHTML(item) {
     </div>`;
 }
 
+const IDEAS_CARD = `
+    <a href="../about.html" class="ideas-card" style="display:flex; flex-direction:column; justify-content:center; gap:10px; min-height:180px; padding:26px 24px; border:3px dashed var(--border); border-radius:20px; background:transparent; text-decoration:none; color:var(--text-primary);">
+      <span style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:13px; letter-spacing:2px; color:var(--gold);">WHAT'S NEXT?</span>
+      <span style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:24px; line-height:1.2;">Got ideas? Let me know.</span>
+      <span style="font-size:14px; font-weight:600; color:var(--text-secondary);">A race, a fondo, a trail worth the trip. <span style="white-space:nowrap;">Pitch it →</span></span>
+    </a>`;
+
 function completedRowHTML(item) {
   return `
     <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap; padding:16px 0; border-bottom:2px dashed var(--divider);">
@@ -427,7 +436,7 @@ function render() {
     .filter(r => r.completed)
     .sort((a, b) => new Date(b.dateISO) - new Date(a.dateISO));
 
-  document.getElementById("upcoming-grid").innerHTML = upcoming.map(upcomingCardHTML).join("");
+  document.getElementById("upcoming-grid").innerHTML = upcoming.map(upcomingCardHTML).join("") + IDEAS_CARD;
   document.getElementById("completed-list").innerHTML = completed.map(completedRowHTML).join("");
   document.getElementById("completed-count").textContent = completed.length + (completed.length === 1 ? " race" : " races");
 }
