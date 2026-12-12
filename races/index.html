@@ -41,6 +41,8 @@
   .btn-primary:hover { background: oklch(0.16 0.02 50) !important; }
   .btn-secondary:hover, .strava-btn:hover { background: oklch(0.26 0.02 58) !important; }
   .back-link:hover { text-decoration: underline; }
+  .ideas-card { transition: transform 0.15s ease, background 0.15s ease; }
+  .ideas-card:hover { transform: translate(-3px,-3px); background: oklch(0.21 0.022 50) !important; }
   @keyframes live-pulse { 0% { box-shadow: 0 0 0 0 oklch(0.65 0.22 28 / 0.7); } 70% { box-shadow: 0 0 0 10px oklch(0.65 0.22 28 / 0); } 100% { box-shadow: 0 0 0 0 oklch(0.65 0.22 28 / 0); } }
   .live-dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:oklch(0.65 0.22 28); animation: live-pulse 1.6s infinite; }
   .live-frame { display:block; width:100%; height:min(78vh, 720px); border:0; background:#fff; }
@@ -78,7 +80,7 @@
     </div>
 
     <div style="position:relative; z-index:2;">
-      <h1 style="margin:0; font-family:'Fredoka',sans-serif; font-weight:700; font-size:clamp(36px,6vw,64px); letter-spacing:0.5px; color:oklch(0.96 0.02 80); text-shadow: 3px 3px 0 var(--header-shadow);">RACE THE FUCK NOW</h1>
+      <h1 style="margin:0; font-family:'Fredoka',sans-serif; font-weight:700; font-size:clamp(36px,6vw,64px); letter-spacing:0.5px; color:oklch(0.96 0.02 80); text-shadow: 3px 3px 0 var(--header-shadow);">RACE HORIZON</h1>
     </div>
   </div>
 
@@ -126,18 +128,18 @@ const RACE_DATA = [
     dateISO: "2026-09-05T09:00:00", typeLabel: "TRAIL RACE",
     isRoad: false, isTrail: true, isFondo: false,
     distanceLabel: "21.8 KM", hasDistance: true,
-    elevationLabel: "791 M ELEV", hasElevation: true,
+    elevationLabel: "778 M ELEV", hasElevation: true,
     hasStartTime: true, startTimeLabel: "9:00 AM start",
     link1Url: "https://www.handloggershalf.com", link1Label: "Race site", hasLink1: true,
     link2Url: "https://www.strava.com/routes/3519931073761175922", link2Label: "Route", hasLink2: true,
     finishTime: "2:31:03", hasStrava: true, stravaUrl: "https://www.strava.com/activities/20051320681"
   },
   {
-    id: 6, name: "Hmong 50", location: "Chiang Mai · Thailand", flag: "🇹🇭",
+    id: 6, name: "UTMB Hmong 50", location: "Chiang Mai · Thailand", flag: "🇹🇭",
     dateISO: "2026-12-05T05:00:00", typeLabel: "TRAIL ULTRA",
     isRoad: false, isTrail: true, isFondo: false,
     distanceLabel: "60 KM", hasDistance: true,
-    elevationLabel: "3,000 M ELEV", hasElevation: true,
+    elevationLabel: "3,000 M ELEV", hasElevation: true, // UTMB's listed figure (Strava recorded 2,310 m)
     finishTime: "11:59:00", hasStrava: true, stravaUrl: "https://www.strava.com/activities/21236214692",
     hasMapLink: true, mapUrl: "hmong-50-climb-map.html",
     link1Url: "https://chiangmai.utmb.world/races/Hmong50-Day", link1Label: "Race site", hasLink1: true,
@@ -154,6 +156,7 @@ const RACE_DATA = [
     dateISO: "2026-10-31T06:30:00", typeLabel: "TRAIL RACE",
     isRoad: false, isTrail: true, isFondo: false,
     distanceLabel: "35.8 KM", hasDistance: true,
+    elevationLabel: "2,560 M ELEV", hasElevation: true,
     finishTime: "10:06:36", hasStrava: true, stravaUrl: "https://www.strava.com/activities/20800566116"
   },
   {
@@ -168,6 +171,7 @@ const RACE_DATA = [
     dateISO: "2026-09-12T07:00:00", typeLabel: "GRAN FONDO",
     isRoad: false, isTrail: false, isFondo: true,
     distanceLabel: "120 KM", hasDistance: true,
+    elevationLabel: "2,092 M ELEV", hasElevation: true,
     finishTime: "4:36:13", hasStrava: true, stravaUrl: "https://www.strava.com/activities/20148130629"
   },
   {
@@ -175,6 +179,7 @@ const RACE_DATA = [
     dateISO: "2026-08-29T08:00:00", typeLabel: "GRAN FONDO",
     isRoad: false, isTrail: false, isFondo: true,
     distanceLabel: "150 KM", hasDistance: true,
+    elevationLabel: "1,427 M ELEV", hasElevation: true,
     finishTime: "6:01:32", hasStrava: true, stravaUrl: "https://www.strava.com/activities/19952454316"
   },
   {
@@ -182,6 +187,7 @@ const RACE_DATA = [
     dateISO: "2026-08-15T08:00:00", typeLabel: "GRAN FONDO",
     isRoad: false, isTrail: false, isFondo: true,
     distanceLabel: "140 KM", hasDistance: true,
+    elevationLabel: "2,075 M ELEV", hasElevation: true,
     finishTime: "5:04:15", hasStrava: true, stravaUrl: "https://www.strava.com/activities/19757092465"
   },
   {
@@ -253,12 +259,13 @@ const RACE_DATA = [
     dateISO: "2024-11-30T07:00:00", typeLabel: "GRAN FONDO",
     isRoad: false, isTrail: false, isFondo: true,
     distanceLabel: "160 KM", hasDistance: true,
+    elevationLabel: "1,928 M ELEV", hasElevation: true,
     finishTime: "6:39:58", hasStrava: true, stravaUrl: "https://www.strava.com/activities/13012629243"
   },
   {
     id: 16, name: "Auckland 11K Traverse", location: "Auckland · New Zealand", flag: "🇳🇿",
-    dateISO: "2024-11-03T07:00:00", typeLabel: "TRAIL RUN",
-    isRoad: false, isTrail: true, isFondo: false,
+    dateISO: "2024-11-03T07:00:00", typeLabel: "ROAD RACE",
+    isRoad: true, isTrail: false, isFondo: false,
     distanceLabel: "11 KM", hasDistance: true,
     finishTime: "57:56", hasStrava: true, stravaUrl: "https://www.strava.com/activities/12807894275"
   },
@@ -364,6 +371,13 @@ function upcomingCardHTML(item) {
     </div>`;
 }
 
+const IDEAS_CARD = `
+    <a href="../about.html" class="ideas-card" style="display:flex; flex-direction:column; justify-content:center; gap:10px; min-height:180px; padding:26px 24px; border:3px dashed var(--border); border-radius:20px; background:transparent; text-decoration:none; color:var(--text-primary);">
+      <span style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:13px; letter-spacing:2px; color:var(--gold);">WHAT'S NEXT?</span>
+      <span style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:24px; line-height:1.2;">Got ideas? Let me know.</span>
+      <span style="font-size:14px; font-weight:600; color:var(--text-secondary);">A race, a fondo, a trail worth the trip. <span style="white-space:nowrap;">Pitch it →</span></span>
+    </a>`;
+
 function completedRowHTML(item) {
   return `
     <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap; padding:16px 0; border-bottom:2px dashed var(--divider);">
@@ -371,7 +385,7 @@ function completedRowHTML(item) {
       <div style="width:30px; height:30px; flex-shrink:0; position:relative;">${completedIcon(item)}</div>
       <div style="flex:1; min-width:200px;">
         <div style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:16px; color:var(--text-primary);">${item.name}</div>
-        <div style="font-size:12px; font-weight:700; color:var(--text-secondary); letter-spacing:0.2px;">${item.flag} ${item.location} · ${item.typeLabel}${item.hasDistance ? ` · ${item.distanceLabel}` : ""}${item.hasBlockRecap ? ` · <a href="${item.blockRecapUrl}" target="_blank" rel="noopener" style="color:var(--note-accent); text-decoration:none; border-bottom:1px dotted var(--note-accent);">Block Recap ↗</a>` : ""}${item.hasMapLink ? ` · <a href="${item.mapUrl}" target="_blank" rel="noopener" style="color:var(--note-accent); text-decoration:none; border-bottom:1px dotted var(--note-accent);">3D Map ↗</a>` : ""}</div>
+        <div style="font-size:12px; font-weight:700; color:var(--text-secondary); letter-spacing:0.2px;">${item.flag} ${item.location} · ${item.typeLabel}${item.hasDistance ? ` · ${item.distanceLabel}` : ""}${(item.isFondo || item.isTrail) && item.hasElevation ? ` · ${item.elevationLabel}` : ""}${item.hasBlockRecap ? ` · <a href="${item.blockRecapUrl}" target="_blank" rel="noopener" style="color:var(--note-accent); text-decoration:none; border-bottom:1px dotted var(--note-accent);">Block Recap ↗</a>` : ""}${item.hasMapLink ? ` · <a href="${item.mapUrl}" target="_blank" rel="noopener" style="color:var(--note-accent); text-decoration:none; border-bottom:1px dotted var(--note-accent);">3D Map ↗</a>` : ""}</div>
       </div>
       <div style="display:flex; align-items:center; gap:10px; min-width:150px;">
         <div style="position:relative; width:30px; height:38px; flex-shrink:0;">${MEDAL}</div>
@@ -422,7 +436,7 @@ function render() {
     .filter(r => r.completed)
     .sort((a, b) => new Date(b.dateISO) - new Date(a.dateISO));
 
-  document.getElementById("upcoming-grid").innerHTML = upcoming.map(upcomingCardHTML).join("");
+  document.getElementById("upcoming-grid").innerHTML = upcoming.map(upcomingCardHTML).join("") + IDEAS_CARD;
   document.getElementById("completed-list").innerHTML = completed.map(completedRowHTML).join("");
   document.getElementById("completed-count").textContent = completed.length + (completed.length === 1 ? " race" : " races");
 }
